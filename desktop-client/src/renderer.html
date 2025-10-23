@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>WebCloudPrint Client</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 400px;
+      padding: 40px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo h1 {
+      color: #667eea;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .logo p {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-primary:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .message.error {
+      background: #fee;
+      color: #c33;
+      display: block;
+    }
+
+    .message.success {
+      background: #efe;
+      color: #3c3;
+      display: block;
+    }
+
+    .message.info {
+      background: #eef;
+      color: #33c;
+      display: block;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #667eea;
+      animation: blink 1.4s infinite;
+      margin-left: 4px;
+    }
+
+    @keyframes blink {
+      0%, 60%, 100% { opacity: 0.3; }
+      30% { opacity: 1; }
+    }
+
+    .status {
+      text-align: center;
+      padding: 20px;
+      margin-top: 20px;
+      background: #f9f9f9;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .printer-count {
+      font-size: 18px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .printer-list {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #666;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .printer-item {
+      padding: 4px 0;
+    }
+
+    .status-online {
+      color: #0a8;
+    }
+
+    .status-offline {
+      color: #a30;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <h1>🖨️ WebCloudPrint</h1>
+      <p>Desktop Client for Cloud Printing</p>
+    </div>
+
+    <div id="loginForm" style="display: block;">
+      <div class="message" id="message"></div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          placeholder="your@email.com"
+          autocomplete="email"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          placeholder="Your password"
+          autocomplete="current-password"
+        >
+      </div>
+
+      <div class="button-group">
+        <button class="btn-secondary" id="minimizeBtn">Minimize</button>
+        <button class="btn-primary" id="loginBtn">Sign In</button>
+      </div>
+    </div>
+
+    <div id="statusView" class="status">
+      <div>✅ Successfully Logged In!</div>
+      <div class="printer-count" id="printerCount">0 printers detected</div>
+      <div class="printer-list" id="printerList"></div>
+      <div style="margin-top: 15px; color: #999; font-size: 12px;">
+        The client will run in the background and monitor your printers.
+      </div>
+      <button class="btn-secondary" id="minimizeBtn2" style="width: 100%; margin-top: 15px;">Minimize to Tray</button>
+    </div>
+  </div>
+
+  <script>
+    // Use the electronAPI exposed by preload.js
+    const api = window.electronAPI;
+
+    // Get elements
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const minimizeBtn = document.getElementById('minimizeBtn');
+    const minimizeBtn2 = document.getElementById('minimizeBtn2');
+    const messageDiv = document.getElementById('message');
+    const loginForm = document.getElementById('loginForm');
+    const statusView = document.getElementById('statusView');
+    const printerCount = document.getElementById('printerCount');
+    const printerList = document.getElementById('printerList');
+
+    // Check if user is already logged in
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const user = await api.getUser();
+        if (user) {
+          showStatus(user);
+        }
+      } catch (error) {
+        console.error('Error getting user:', error);
+      }
+    });
+
+    // Login handler
+    loginBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage('Please enter your email and password', 'error');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+
+      try {
+        const result = await api.login(email, password);
+        if (result.success) {
+          showMessage('Login successful!', 'success');
+          showStatus(result.user);
+        } else {
+          showMessage(result.error || 'Login failed', 'error');
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Sign In';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showMessage(error.message || 'Login failed', 'error');
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+      }
+    });
+
+    // Minimize handlers
+    minimizeBtn.addEventListener('click', () => {
+      api.minimize?.();
+    });
+
+    minimizeBtn2.addEventListener('click', () => {
+      api.minimize?.();
+    });
+
+    // Show message
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      if (type === 'error') {
+        setTimeout(() => {
+          messageDiv.className = 'message';
+        }, 5000);
+      }
+    }
+
+    // Show status after login
+    async function showStatus(user) {
+      loginForm.style.display = 'none';
+      statusView.classList.add('show');
+
+      try {
+        // Get printer status
+        const status = await api.getPrinterStatus();
+        printerCount.textContent = `${status.online} online, ${status.offline} offline (${status.total} total)`;
+
+        // Get printer list
+        const printers = await api.listPrinters();
+        printerList.innerHTML = printers
+          .map(p => `<div class="printer-item"><span class="status-${p.status}">●</span> ${p.name} (${p.status})</div>`)
+          .join('');
+      } catch (error) {
+        console.error('Error loading printer status:', error);
+        printerCount.textContent = 'Error loading printers';
+      }
+    }
+
+    // Auto-check printer status every 30 seconds
+    setInterval(async () => {
+      if (statusView.classList.contains('show')) {
+        try {
+          const status = await api.getPrinterStatus();
+          const printers = await api.listPrinters();
+          printerCount.textContent = `${status.online} online, ${status.offline} offline (${status.total} total)`;
+          printerList.innerHTML = printers
+            .map(p => `<div class="printer-item"><span class="status-${p.status}">●</span> ${p.name} (${p.status})</div>`)
+            .join('');
+        } catch (error) {
+          console.error('Error updating printer status:', error);
+        }
+      }
+    }, 30000);
+
+    // Allow Enter key to login
+    [emailInput, passwordInput].forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          loginBtn.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

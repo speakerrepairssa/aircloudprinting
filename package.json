@@ -1,0 +1,34 @@
+{
+  "name": "webcloudprint",
+  "version": "1.0.0",
+  "description": "A Firebase-based cloud printing service similar to PrintNode",
+  "main": "index.js",
+  "scripts": {
+    "start": "./local-server.sh",
+    "dev": "cd web-client && npm start",
+    "build:web": "cd web-client && npm run build",
+    "build:client": "cd printer-client && npm run build",
+    "deploy:functions": "cd firebase-functions && firebase deploy --only functions",
+    "deploy:hosting": "cd web-client && npm run build && firebase deploy --only hosting",
+    "deploy": "npm run deploy:hosting",
+    "install:all": "npm install && cd web-client && npm install && cd ../printer-client && npm install && cd ../firebase-functions && npm install"
+  },
+  "workspaces": [
+    "web-client",
+    "printer-client",
+    "firebase-functions",
+    "shared"
+  ],
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "keywords": [
+    "printing",
+    "cloud",
+    "firebase",
+    "pdf",
+    "remote-printing"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

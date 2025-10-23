@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only access their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Users can only access their own printers
+    match /printers/{printerId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Users can only access their own print jobs
+    match /printJobs/{jobId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Users can only access their own connections
+    match /connections/{connectionId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // Users can only read their own events
+    match /events/{eventId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+
+    // Helper function to check if user owns a printer
+    function ownsResource(resource) {
+      return request.auth != null && request.auth.uid == resource.data.userId;
+    }
+
+    // Helper function to check plan limits
+    function checkPlanLimits(userId, plan) {
+      let user = get(/databases/$(database)/documents/users/$(userId)).data;
+      
+      // Check connection limits
+      if (plan == 'free' && user.connectionLimit >= 1) {
+        return false;
+      }
+      if (plan == 'essential' && user.connectionLimit >= 3) {
+        return false;
+      }
+      
+      // Check monthly print limits
+      if (plan == 'free' && user.monthlyUsage.printed >= 100) {
+        return false;
+      }
+      if (plan == 'essential' && user.monthlyUsage.printed >= 5000) {
+        return false;
+      }
+      
+      return true;
+    }
+  }
+}
