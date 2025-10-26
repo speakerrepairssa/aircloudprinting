@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebCloudPrint Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 450px;
+            min-height: 500px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1976d2;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .login-form {
+            display: block;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background: #1565c0;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .printer-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e1e5e9;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .printer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .printer-item:last-child {
+            border-bottom: none;
+        }
+
+        .printer-name {
+            font-weight: 500;
+        }
+
+        .printer-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .printer-status.online {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .printer-status.offline {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #666;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #555;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .version-info {
+            text-align: center;
+            padding: 15px;
+            border-top: 1px solid #e1e5e9;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖨️ WebCloudPrint</h1>
+            <p>Desktop Client</p>
+        </div>
+
+        <div class="content">
+            <!-- Login Form -->
+            <div id="loginForm" class="login-form">
+                <div id="errorMessage" class="error"></div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <button id="loginBtn" class="btn">Sign In</button>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="#" id="openWebApp" style="color: #1976d2; text-decoration: none; font-size: 14px;">
+                        Don't have an account? Sign up on our web app
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="dashboard">
+                <div id="successMessage" class="success"></div>
+
+                <div class="status-card">
+                    <h3 style="margin-bottom: 15px; color: #333;">Printer Status</h3>
+                    <div class="status-row">
+                        <span class="status-label">Online Printers:</span>
+                        <span id="onlinePrinters" class="status-value">-</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Total Printers:</span>
+                        <span id="totalPrinters" class="status-value">-</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Status:</span>
+                        <span id="clientStatus" class="status-value">🟢 Connected</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 10px; color: #333;">Connected Printers</h3>
+                    <div id="printerList" class="printer-list">
+                        <div class="loading">Loading printers...</div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+                    <button id="testPrintBtn" class="btn btn-secondary">Test Print</button>
+                    <button id="logoutBtn" class="btn btn-secondary">Sign Out</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="version-info">
+            WebCloudPrint Desktop Client v1.0.0
+            <br>
+            <span id="platformInfo"></span>
+        </div>
+    </div>
+
+    <script>
+        // WebCloudPrint Desktop Client - Renderer Script
+
+        class WebCloudPrintRenderer {
+            constructor() {
+                this.currentUser = null;
+                this.printers = [];
+                this.init();
+            }
+
+            async init() {
+                console.log('🔧 Initializing WebCloudPrint Client...');
+                
+                // Set platform info
+                if (window.electronAPI) {
+                    document.getElementById('platformInfo').textContent = 
+                        `Electron ${window.electronAPI.version} on ${window.electronAPI.platform}`;
+
+                    // Check if user is already logged in
+                    try {
+                        this.currentUser = await window.electronAPI.getUser();
+                        if (this.currentUser) {
+                            console.log('✅ User already logged in:', this.currentUser.email);
+                            this.showDashboard();
+                            this.loadPrinters();
+                        }
+                    } catch (error) {
+                        console.error('Failed to get user:', error);
+                    }
+                } else {
+                    console.error('❌ electronAPI not available');
+                    this.showError('electronAPI not available - app not running in Electron');
+                }
+
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                // Login form
+                const loginBtn = document.getElementById('loginBtn');
+                const emailInput = document.getElementById('email');
+                const passwordInput = document.getElementById('password');
+
+                if (loginBtn) {
+                    loginBtn.addEventListener('click', () => this.handleLogin());
+                }
+                
+                if (emailInput) {
+                    emailInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.handleLogin();
+                    });
+                }
+                
+                if (passwordInput) {
+                    passwordInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.handleLogin();
+                    });
+                }
+
+                // Dashboard actions
+                const refreshBtn = document.getElementById('refreshBtn');
+                const testPrintBtn = document.getElementById('testPrintBtn');
+                const logoutBtn = document.getElementById('logoutBtn');
+                const openWebApp = document.getElementById('openWebApp');
+
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', () => this.loadPrinters());
+                }
+                
+                if (testPrintBtn) {
+                    testPrintBtn.addEventListener('click', () => this.handleTestPrint());
+                }
+                
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => this.handleLogout());
+                }
+
+                // External links
+                if (openWebApp) {
+                    openWebApp.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if (window.electronAPI) {
+                            window.electronAPI.openExternal('https://aicloudprinting.web.app');
+                        }
+                    });
+                }
+            }
+
+            async handleLogin() {
+                console.log('🔐 Attempting login...');
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value.trim();
+                const loginBtn = document.getElementById('loginBtn');
+                const errorDiv = document.getElementById('errorMessage');
+
+                if (!email || !password) {
+                    this.showError('Please enter both email and password');
+                    return;
+                }
+
+                if (!window.electronAPI) {
+                    this.showError('electronAPI not available');
+                    return;
+                }
+
+                // Show loading state
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Signing In...';
+                errorDiv.style.display = 'none';
+
+                try {
+                    console.log('📧 Email:', email);
+                    const result = await window.electronAPI.login(email, password);
+                    console.log('📨 Login result:', result);
+                    
+                    if (result.success) {
+                        this.currentUser = result.user;
+                        console.log('✅ Login successful:', this.currentUser);
+                        this.showSuccess('Successfully signed in!');
+                        setTimeout(() => {
+                            this.showDashboard();
+                            this.loadPrinters();
+                        }, 1000);
+                    } else {
+                        console.error('❌ Login failed:', result.error);
+                        this.showError(result.error || 'Login failed');
+                    }
+                } catch (error) {
+                    console.error('💥 Login error:', error);
+                    this.showError('Connection error. Please try again.');
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            }
+
+            async handleLogout() {
+                const logoutBtn = document.getElementById('logoutBtn');
+                
+                logoutBtn.disabled = true;
+                logoutBtn.textContent = 'Signing Out...';
+
+                try {
+                    await window.electronAPI.logout();
+                    this.currentUser = null;
+                    this.showLoginForm();
+                    
+                    // Clear form
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                } finally {
+                    logoutBtn.disabled = false;
+                    logoutBtn.textContent = 'Sign Out';
+                }
+            }
+
+            async loadPrinters() {
+                const printerListDiv = document.getElementById('printerList');
+                printerListDiv.innerHTML = '<div class="loading">Loading printers...</div>';
+
+                try {
+                    this.printers = await window.electronAPI.listPrinters();
+                    const status = await window.electronAPI.getPrinterStatus();
+
+                    // Update status display
+                    document.getElementById('onlinePrinters').textContent = status.online;
+                    document.getElementById('totalPrinters').textContent = status.total;
+
+                    // Update printer list
+                    if (this.printers.length === 0) {
+                        printerListDiv.innerHTML = `
+                            <div style="padding: 20px; text-align: center; color: #666;">
+                                No printers found. Please ensure printers are installed and accessible.
+                            </div>
+                        `;
+                    } else {
+                        printerListDiv.innerHTML = this.printers.map(printer => `
+                            <div class="printer-item">
+                                <div>
+                                    <div class="printer-name">
+                                        ${printer.name} ${printer.isDefault ? '(Default)' : ''}
+                                    </div>
+                                    ${printer.description ? `<div style="font-size: 12px; color: #666;">${printer.description}</div>` : ''}
+                                </div>
+                                <span class="printer-status ${printer.status}">${printer.status}</span>
+                            </div>
+                        `).join('');
+                    }
+                } catch (error) {
+                    console.error('Failed to load printers:', error);
+                    printerListDiv.innerHTML = `
+                        <div style="padding: 20px; text-align: center; color: #c62828;">
+                            Failed to load printers. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            async handleTestPrint() {
+                const testBtn = document.getElementById('testPrintBtn');
+                
+                if (this.printers.length === 0) {
+                    this.showError('No printers available for testing');
+                    return;
+                }
+
+                // Use default printer or first available
+                const printer = this.printers.find(p => p.isDefault) || this.printers[0];
+                
+                testBtn.disabled = true;
+                testBtn.textContent = 'Printing...';
+
+                try {
+                    const result = await window.electronAPI.testPrinter(printer.name);
+                    
+                    if (result.success) {
+                        this.showSuccess(`Test page sent to ${printer.name}`);
+                    } else {
+                        this.showError(`Print failed: ${result.error}`);
+                    }
+                } catch (error) {
+                    this.showError('Failed to print test page');
+                    console.error('Test print error:', error);
+                } finally {
+                    testBtn.disabled = false;
+                    testBtn.textContent = 'Test Print';
+                }
+            }
+
+            showLoginForm() {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('dashboard').style.display = 'none';
+                this.hideMessages();
+            }
+
+            showDashboard() {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                this.hideMessages();
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+
+            showSuccess(message) {
+                const successDiv = document.getElementById('successMessage');
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                
+                // Auto-hide after 3 seconds
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            }
+
+            hideMessages() {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 DOM loaded, starting WebCloudPrint Client...');
+            new WebCloudPrintRenderer();
+        });
+    </script>
+</body>
+</html>

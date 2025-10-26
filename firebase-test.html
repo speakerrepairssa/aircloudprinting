@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Firebase Connection Test</title>
+</head>
+<body>
+    <h1>Firebase Connection Test</h1>
+    <input type="email" id="email" placeholder="Email" value="info2@speakerrepairs.co.za">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="testSignIn()">Test Sign In</button>
+    <div id="result"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase configuration - EXACT same as web app
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSJYeCedmHVdHbwE61OoBEV88vyvQcSmM",
+            authDomain: "aicloudprinting.firebaseapp.com", 
+            projectId: "aicloudprinting",
+            storageBucket: "aicloudprinting.firebasestorage.app",
+            messagingSenderId: "417152466225",
+            appId: "1:417152466225:web:6e92f95eb62128d9fa8410",
+            measurementId: "G-THT4DZMM18"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.testSignIn = async function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const result = document.getElementById('result');
+            
+            try {
+                result.innerHTML = 'Testing connection...';
+                console.log('🔐 Testing Firebase connection...');
+                
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                console.log('✅ Sign in successful:', userCredential.user.email);
+                
+                // Test database write
+                await setDoc(doc(db, 'test', 'connection'), {
+                    timestamp: new Date(),
+                    user: userCredential.user.email,
+                    message: 'Desktop connector test successful'
+                });
+                
+                result.innerHTML = `
+                    <h2 style="color: green;">✅ SUCCESS!</h2>
+                    <p>User: ${userCredential.user.email}</p>
+                    <p>UID: ${userCredential.user.uid}</p>
+                    <p>Firebase connection working!</p>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Test failed:', error);
+                result.innerHTML = `
+                    <h2 style="color: red;">❌ FAILED</h2>
+                    <p>Error: ${error.message}</p>
+                    <p>Code: ${error.code}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

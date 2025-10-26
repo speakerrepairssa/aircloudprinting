@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebCloudPrint Debug</title>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js';
+        import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSJYeCedmHVdHbwE61OoBEV88vyvQcSmM",
+            authDomain: "aicloudprinting.firebaseapp.com", 
+            projectId: "aicloudprinting",
+            storageBucket: "aicloudprinting.firebasestorage.app",
+            messagingSenderId: "417152466225",
+            appId: "1:417152466225:web:6e92f95eb62128d9fa8410"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                console.log('Current user:', user.email, user.uid);
+                
+                // Check all printers
+                const printersRef = collection(db, 'printers');
+                const allPrinters = await getDocs(printersRef);
+                console.log('All printers in database:', allPrinters.docs.map(doc => ({
+                    id: doc.id, 
+                    ...doc.data()
+                })));
+                
+                // Check user's printers specifically
+                const userPrintersQuery = query(printersRef, where('userId', '==', user.uid));
+                const userPrinters = await getDocs(userPrintersQuery);
+                console.log('Your printers:', userPrinters.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data() 
+                })));
+                
+                document.getElementById('result').innerHTML = `
+                    <h3>Debug Results:</h3>
+                    <p><strong>Your User ID:</strong> ${user.uid}</p>
+                    <p><strong>Your Email:</strong> ${user.email}</p>
+                    <p><strong>Total Printers in DB:</strong> ${allPrinters.size}</p>
+                    <p><strong>Your Printers:</strong> ${userPrinters.size}</p>
+                    <h4>All Printers:</h4>
+                    <pre>${JSON.stringify(allPrinters.docs.map(doc => ({id: doc.id, ...doc.data()})), null, 2)}</pre>
+                `;
+            } else {
+                document.getElementById('result').innerHTML = '<p>Not logged in. Please log in to the web app first.</p>';
+            }
+        });
+    </script>
+</head>
+<body>
+    <h1>WebCloudPrint Firebase Debug</h1>
+    <p>This page will show what printers are actually in your Firebase database.</p>
+    <div id="result">Loading...</div>
+</body>
+</html>
