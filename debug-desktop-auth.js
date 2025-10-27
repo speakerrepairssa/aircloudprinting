@@ -1,37 +1,79 @@
-// Debug script to test desktop client authentication
-const { FirebaseManager } = require('./desktop-client/dist/firebase/FirebaseManager');
+// Debug script to test Firebase connection and printer registration
+const { initializeApp } = require('firebase/app');
+const { getAuth, signInWithEmailAndPassword } = require('firebase/auth');
+const { getFirestore, collection, doc, setDoc } = require('firebase/firestore');
 
-async function testDesktopAuth() {
-  console.log('🧪 Testing desktop client Firebase authentication...');
+const firebaseConfig = {
+  apiKey: "AIzaSyDSJYeCedmHVdHbwE61OoBEV88vyvQcSmM",
+  authDomain: "aicloudprinting.firebaseapp.com",
+  projectId: "aicloudprinting",
+  storageBucket: "aicloudprinting.firebasestorage.app",
+  messagingSenderId: "417152466225",
+  appId: "1:417152466225:web:6e92f95eb62128d9fa8410",
+  measurementId: "G-THT4DZMM18"
+};
+
+async function testPrinterRegistration() {
+  console.log('🔥 Testing Firebase printer registration...');
   
-  const firebaseManager = new FirebaseManager();
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
   
   try {
-    // Initialize Firebase
-    console.log('1. Initializing Firebase...');
-    await firebaseManager.initialize();
-    console.log('✅ Firebase initialized successfully');
+    // Authenticate with the same user
+    console.log('🔐 Authenticating...');
+    const userCredential = await signInWithEmailAndPassword(auth, 'info@speakerrepairs.co.za', 'speakerrepairs123');
+    const user = userCredential.user;
+    console.log('✅ Authenticated as:', user.email, 'UID:', user.uid);
     
-    // Test authentication with your credentials
-    console.log('2. Testing authentication...');
-    console.log('ℹ️  Please enter your credentials to test:');
+    // Test printer registration
+    console.log('🖨️ Testing printer registration...');
     
-    // You'll need to replace these with your actual credentials
-    const email = 'your-email@example.com'; // Replace with your email
-    const password = 'your-password'; // Replace with your password
+    const testPrinter = {
+      id: `${user.uid}_test_printer`,
+      name: 'Test_Printer',
+      status: 'online',
+      isDefault: false,
+      description: 'Test printer for debugging',
+      type: 'local',
+      clientType: 'desktop',
+      platform: 'darwin',
+      userId: user.uid,
+      lastSeen: new Date().toISOString(),
+      isOnline: true,
+      capabilities: {
+        color: true,
+        duplex: false,
+        paperSizes: ['A4', 'Letter', 'Legal']
+      }
+    };
     
-    console.log(`📧 Email: ${email}`);
-    console.log('🔒 Password: [hidden]');
+    // Try to write to Firestore
+    const printersRef = collection(db, 'printers');
+    const printerDoc = doc(printersRef, testPrinter.id);
     
-    // Uncomment and replace with real credentials to test:
-    // const user = await firebaseManager.authenticateUser(email, password);
-    // console.log('✅ Authentication successful:', user.uid);
+    console.log('� Writing printer to Firestore...');
+    console.log('Document ID:', testPrinter.id);
+    console.log('Printer data:', testPrinter);
     
-    console.log('⚠️  Replace email/password in script and uncomment to test');
+    await setDoc(printerDoc, testPrinter, { merge: true });
+    
+    console.log('✅ Printer registered successfully!');
+    console.log('🔍 Check Firebase Console for the printers collection');
     
   } catch (error) {
-    console.error('❌ Test failed:', error.message);
+    console.error('❌ Error:', error);
+    
+    if (error.code === 'permission-denied') {
+      console.log('🚫 Permission denied - check Firestore security rules');
+    } else if (error.code === 'auth/wrong-password') {
+      console.log('🔑 Wrong password');
+    } else if (error.code === 'auth/user-not-found') {
+      console.log('👤 User not found');
+    }
   }
 }
 
-testDesktopAuth();
+testPrinterRegistration();

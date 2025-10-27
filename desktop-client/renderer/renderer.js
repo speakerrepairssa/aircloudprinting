@@ -49,13 +49,25 @@ class WebCloudPrintRenderer {
     }
 
     async handleLogin() {
+        console.log('🔐 Starting login process...');
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value.trim();
         const loginBtn = document.getElementById('loginBtn');
         const errorDiv = document.getElementById('errorMessage');
 
+        console.log('📧 Email:', email);
+        console.log('🔑 Password length:', password.length);
+
         if (!email || !password) {
+            console.warn('❌ Missing email or password');
             this.showError('Please enter both email and password');
+            return;
+        }
+
+        // Check if electronAPI is available
+        if (!window.electronAPI || !window.electronAPI.login) {
+            console.error('❌ electronAPI.login is not available');
+            this.showError('Application error: Unable to connect to authentication service');
             return;
         }
 
@@ -65,9 +77,12 @@ class WebCloudPrintRenderer {
         errorDiv.style.display = 'none';
 
         try {
+            console.log('📡 Calling electronAPI.login...');
             const result = await window.electronAPI.login(email, password);
+            console.log('📩 Login result:', result);
             
             if (result.success) {
+                console.log('✅ Login successful');
                 this.currentUser = result.user;
                 this.showSuccess('Successfully signed in!');
                 setTimeout(() => {
@@ -75,11 +90,12 @@ class WebCloudPrintRenderer {
                     this.loadPrinters();
                 }, 1000);
             } else {
+                console.error('❌ Login failed:', result.error);
                 this.showError(result.error || 'Login failed');
             }
         } catch (error) {
+            console.error('💥 Login exception:', error);
             this.showError('Connection error. Please try again.');
-            console.error('Login error:', error);
         } finally {
             loginBtn.disabled = false;
             loginBtn.textContent = 'Sign In';

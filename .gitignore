@@ -47,3 +47,4 @@ nohup.out
 # Firebase sensitive files
 web-client/src/firebase/serviceAccountKey.json
 desktop-client/src/firebase/serviceAccountKey.json
+downloads/

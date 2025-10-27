@@ -13,29 +13,44 @@ admin.initializeApp({
 async function uploadDMG() {
   try {
     const bucket = admin.storage().bucket();
-    const filePath = '/Users/azammacair/Desktop/webcloudprint/desktop-client/releases/WebCloudPrint-Client-1.0.0.dmg';
-    const destPath = 'downloads/WebCloudPrint-Client-1.0.0.dmg';
     
-    console.log('Starting upload...');
-    console.log(`File: ${filePath}`);
-    console.log(`Destination: gs://aicloudprinting.appspot.com/${destPath}`);
-    
-    // Upload file
-    await bucket.upload(filePath, {
-      destination: destPath,
-      metadata: {
-        contentType: 'application/x-apple-diskimage',
-        cacheControl: 'public, max-age=86400'
+    // Upload both Intel and ARM64 versions
+    const files = [
+      {
+        filePath: path.join(__dirname, 'desktop-client/releases/WebCloudPrint Client-1.0.0.dmg'),
+        destPath: 'downloads/WebCloudPrint-Client-1.0.0-intel.dmg',
+        name: 'Intel x64'
+      },
+      {
+        filePath: path.join(__dirname, 'desktop-client/releases/WebCloudPrint Client-1.0.0-arm64.dmg'),
+        destPath: 'downloads/WebCloudPrint-Client-1.0.0-arm64.dmg', 
+        name: 'Apple Silicon ARM64'
       }
-    });
+    ];
     
-    console.log('✅ Upload successful!');
+    for (const file of files) {
+      console.log(`\n📦 Uploading ${file.name} version...`);
+      console.log(`File: ${file.filePath}`);
+      console.log(`Destination: gs://aicloudprinting.appspot.com/${file.destPath}`);
+      
+      // Upload file
+      await bucket.upload(file.filePath, {
+        destination: file.destPath,
+        metadata: {
+          contentType: 'application/x-apple-diskimage',
+          cacheControl: 'public, max-age=86400'
+        }
+      });
+      
+      console.log(`✅ ${file.name} upload successful!`);
+      
+      // Get the public download URL
+      const uploadedFile = bucket.file(file.destPath);
+      const url = `https://storage.googleapis.com/aicloudprinting.appspot.com/${file.destPath}`;
+      console.log(`Public URL: ${url}`);
+    }
     
-    // Get the public download URL
-    const file = bucket.file(destPath);
-    const url = `https://storage.googleapis.com/aicloudprinting.appspot.com/${destPath}`;
-    console.log(`\nPublic URL: ${url}`);
-    
+    console.log('\n🎉 All DMG files uploaded successfully!');
     process.exit(0);
   } catch (error) {
     console.error('❌ Upload failed:', error);

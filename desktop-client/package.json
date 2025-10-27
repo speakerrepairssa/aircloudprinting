@@ -7,7 +7,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "concurrently \"npm run build:watch\" \"wait-on dist/main.js && electron .\"",
-    "build": "tsc --project tsconfig-new.json && cp src/renderer/main_window/renderer-v2.html dist/renderer.html",
+    "build": "tsc && cp src/renderer.html dist/",
     "build:watch": "tsc --watch",
     "pack:mac": "electron-builder --mac",
     "pack:win": "electron-builder --win",
@@ -83,7 +83,7 @@
   "devDependencies": {
     "@types/node": "^20.8.9",
     "concurrently": "^8.2.2",
-    "electron": "^27.1.0",
+    "electron": "^27.3.11",
     "electron-builder": "^24.6.4",
     "typescript": "^5.2.2",
     "wait-on": "^7.2.0"

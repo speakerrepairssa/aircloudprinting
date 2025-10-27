@@ -42,6 +42,14 @@ export class FirebaseManager {
     await signOut(this.auth);
   }
 
+  isAuthenticated(): boolean {
+    return !!this.auth?.currentUser;
+  }
+
+  getCurrentUser() {
+    return this.auth?.currentUser;
+  }
+
   async startListening(user: any) {
     if (!user || !user.uid) return;
 
@@ -69,7 +77,16 @@ export class FirebaseManager {
   }
 
   async registerPrinters(printers: any[]) {
-    if (!this.auth.currentUser) return;
+    console.log('🔍 Auth state check:', {
+      hasAuth: !!this.auth,
+      currentUser: !!this.auth?.currentUser,
+      userUID: this.auth?.currentUser?.uid || 'none'
+    });
+    
+    if (!this.auth.currentUser) {
+      console.log('❌ No authenticated user - skipping printer registration');
+      return;
+    }
 
     const userId = this.auth.currentUser.uid;
     const printersRef = collection(this.db, 'printers');
@@ -114,7 +131,16 @@ export class FirebaseManager {
   }
 
   async updatePrinterStatus(printerName: string, status: string) {
-    if (!this.auth.currentUser) return;
+    console.log('🔍 Update printer status auth check:', {
+      hasAuth: !!this.auth,
+      currentUser: !!this.auth?.currentUser,
+      userUID: this.auth?.currentUser?.uid || 'none'
+    });
+    
+    if (!this.auth.currentUser) {
+      console.log('❌ No authenticated user - skipping printer status update for:', printerName);
+      return;
+    }
 
     const userId = this.auth.currentUser.uid;
     const printerDocId = `${userId}_${printerName.replace(/[^a-zA-Z0-9]/g, '_')}`;

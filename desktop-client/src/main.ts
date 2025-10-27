@@ -22,7 +22,7 @@ class WebCloudPrintApp {
   constructor() {
     this.firebaseManager = new FirebaseManager();
     this.printerManager = new PrinterManager();
-    this.authManager = new AuthManager();
+    this.authManager = new AuthManager(this.firebaseManager); // Pass the same instance
     
     // Auto-launch on system startup
     this.autoLauncher = new AutoLaunch({
@@ -46,11 +46,24 @@ class WebCloudPrintApp {
     // Initialize Firebase connection
     await this.firebaseManager.initialize();
     
-    // Check if user is logged in
+    // Check if user is logged in and wait for auth state
     const savedAuth = store.get('auth');
     if (savedAuth) {
-      await this.authManager.restoreSession(savedAuth as any);
-      this.startPrintingService();
+      console.log('📱 Found saved auth, waiting for Firebase auth state...');
+      
+      // Wait a moment for Firebase to restore auth state automatically
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      if (this.firebaseManager.isAuthenticated()) {
+        console.log('✅ Firebase auth state restored, starting printing service');
+        await this.authManager.restoreSession(savedAuth as any);
+        this.startPrintingService();
+      } else {
+        console.log('❌ Firebase auth state not restored, user needs to sign in again');
+        store.delete('auth'); // Clear invalid stored auth
+      }
+    } else {
+      console.log('ℹ️ No saved auth found, user needs to sign in');
     }
 
     // Handle app events
@@ -80,7 +93,7 @@ class WebCloudPrintApp {
     });
 
     // Open DevTools in development (comment out for production)
-    // this.mainWindow.webContents.openDevTools();
+    this.mainWindow.webContents.openDevTools();
 
     // Handle window close
     this.mainWindow.on('close', (event) => {

@@ -28,33 +28,5 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
     }
-
-    // Helper function to check if user owns a printer
-    function ownsResource(resource) {
-      return request.auth != null && request.auth.uid == resource.data.userId;
-    }
-
-    // Helper function to check plan limits
-    function checkPlanLimits(userId, plan) {
-      let user = get(/databases/$(database)/documents/users/$(userId)).data;
-      
-      // Check connection limits
-      if (plan == 'free' && user.connectionLimit >= 1) {
-        return false;
-      }
-      if (plan == 'essential' && user.connectionLimit >= 3) {
-        return false;
-      }
-      
-      // Check monthly print limits
-      if (plan == 'free' && user.monthlyUsage.printed >= 100) {
-        return false;
-      }
-      if (plan == 'essential' && user.monthlyUsage.printed >= 5000) {
-        return false;
-      }
-      
-      return true;
-    }
   }
 }
