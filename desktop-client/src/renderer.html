@@ -1,370 +1,1157 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>WebCloudPrint Client</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebCloudPrint Connector v2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .container {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      width: 100%;
-      max-width: 400px;
-      padding: 40px;
-    }
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
 
-    .logo {
-      text-align: center;
-      margin-bottom: 30px;
-    }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+        }
 
-    .logo h1 {
-      color: #667eea;
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
 
-    .logo p {
-      color: #999;
-      font-size: 14px;
-    }
+        .version {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
 
-    .form-group {
-      margin-bottom: 20px;
-    }
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #6c757d;
+        }
 
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: #333;
-      font-weight: 500;
-      font-size: 14px;
-    }
+        .status-card.connected {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
 
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-size: 14px;
-      transition: all 0.3s;
-    }
+        .status-card.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
 
-    input:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
+        .status-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
 
-    .button-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 30px;
-    }
+        .status-text {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
 
-    button {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
+        .status-detail {
+            font-size: 14px;
+            color: #6c757d;
+        }
 
-    .btn-primary {
-      background: #667eea;
-      color: white;
-    }
+        .form-group {
+            margin: 20px 0;
+            text-align: left;
+        }
 
-    .btn-primary:hover {
-      background: #5568d3;
-    }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+        }
 
-    .btn-primary:disabled {
-      background: #999;
-      cursor: not-allowed;
-    }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
 
-    .btn-secondary {
-      background: #f0f0f0;
-      color: #333;
-    }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
 
-    .btn-secondary:hover {
-      background: #e0e0e0;
-    }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
 
-    .message {
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      display: none;
-      font-size: 13px;
-      word-break: break-word;
-    }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
 
-    .message.error {
-      background: #fee;
-      color: #c33;
-      display: block;
-    }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
 
-    .message.success {
-      background: #efe;
-      color: #3c3;
-      display: block;
-    }
+        .btn-secondary {
+            background: #6c757d;
+        }
 
-    .message.info {
-      background: #eef;
-      color: #33c;
-      display: block;
-    }
+        .printers-list {
+            margin-top: 20px;
+            text-align: left;
+        }
 
-    .loading {
-      display: inline-block;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #667eea;
-      animation: blink 1.4s infinite;
-      margin-left: 4px;
-    }
+        .printer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: white;
+        }
 
-    @keyframes blink {
-      0%, 60%, 100% { opacity: 0.3; }
-      30% { opacity: 1; }
-    }
+        .printer-info {
+            flex: 1;
+        }
 
-    .status {
-      text-align: center;
-      padding: 20px;
-      margin-top: 20px;
-      background: #f9f9f9;
-      border-radius: 6px;
-      display: none;
-    }
+        .printer-name {
+            font-weight: 500;
+            color: #333;
+        }
 
-    .status.show {
-      display: block;
-    }
+        .printer-status {
+            font-size: 12px;
+            color: #666;
+        }
 
-    .printer-count {
-      font-size: 18px;
-      font-weight: bold;
-      color: #667eea;
-    }
+        .printer-actions {
+            display: flex;
+            gap: 8px;
+        }
 
-    .printer-list {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #666;
-      max-height: 100px;
-      overflow-y: auto;
-    }
+        .btn-register {
+            padding: 6px 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
 
-    .printer-item {
-      padding: 4px 0;
-    }
+        .btn-register:hover {
+            background: #0056b3;
+        }
 
-    .status-online {
-      color: #0a8;
-    }
+        .btn-unregister {
+            padding: 6px 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
 
-    .status-offline {
-      color: #a30;
-    }
-  </style>
+        .btn-unregister:hover {
+            background: #c82333;
+        }
+
+        .btn-refresh {
+            padding: 6px 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .btn-refresh:hover {
+            background: #1e7e34;
+        }
+
+        .status-online {
+            color: #28a745;
+        }
+
+        .status-offline {
+            color: #dc3545;
+        }
+
+        .printer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+
+        .printer-online {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .printer-offline {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .printer-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-offline {
+            background: #dc3545;
+            color: white;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 6px;
+        }
+
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo">
-      <h1>🖨️ WebCloudPrint</h1>
-      <p>Desktop Client for Cloud Printing</p>
+    <div class="container">
+        <div class="logo">🖨️</div>
+        <h1>WebCloudPrint</h1>
+        <div class="version">Connector v2.0</div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+            <div class="status-card" id="connectionStatus">
+                <div class="status-icon">⚪</div>
+                <div class="status-text">Not Connected</div>
+                <div class="status-detail">Sign in to start printing</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <button class="btn" id="loginBtn" onclick="handleDirectLogin()">
+                <span id="loginText">Sign In</span>
+                <span id="loginLoader" class="loading hidden"></span>
+            </button>
+
+            <button class="btn btn-secondary" onclick="openWebApp()">Open Web App</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="hidden">
+            <div class="status-card connected" id="connectedStatus">
+                <div class="status-icon">🟢</div>
+                <div class="status-text">Connected</div>
+                <div class="status-detail" id="userEmail">user@example.com</div>
+            </div>
+
+            <div class="printers-list">
+                <h3>System Printers Detected</h3>
+                <button class="btn-refresh" onclick="refreshSystemPrinters()">🔄 Refresh Printers</button>
+                <button class="btn-refresh" onclick="manualRegisterPrinters()" style="background: #007bff;">📋 Register All Printers</button>
+                <div id="detectedPrinters">Scanning for printers...</div>
+                
+                <h3 style="margin-top: 30px;">Registered Printers</h3>
+                <div id="printersList">No printers registered</div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
+            <button class="btn btn-secondary" onclick="openWebApp()">Open Web App</button>
+        </div>
     </div>
 
-    <div id="loginForm" style="display: block;">
-      <div class="message" id="message"></div>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { 
+            getDatabase,
+            ref,
+            push,
+            set,
+            remove,
+            onValue,
+            off,
+            serverTimestamp as dbServerTimestamp
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <input 
-          type="email" 
-          id="email" 
-          placeholder="your@email.com"
-          autocomplete="email"
-        >
-      </div>
+        // Firebase configuration - EXACT MATCH with web app
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSJYeCedmHVdHbwE61OoBEV88vyvQcSmM",
+            authDomain: "aicloudprinting.firebaseapp.com",
+            databaseURL: "https://aicloudprinting-default-rtdb.firebaseio.com/",
+            projectId: "aicloudprinting",
+            storageBucket: "aicloudprinting.firebasestorage.app",
+            messagingSenderId: "417152466225",
+            appId: "1:417152466225:web:6e92f95eb62128d9fa8410",
+            measurementId: "G-THT4DZMM18"
+        };
 
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input 
-          type="password" 
-          id="password" 
-          placeholder="Your password"
-          autocomplete="current-password"
-        >
-      </div>
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
 
-      <div class="button-group">
-        <button class="btn-secondary" id="minimizeBtn">Minimize</button>
-        <button class="btn-primary" id="loginBtn">Sign In</button>
-      </div>
-    </div>
+        let currentUser = null;
+        let systemPrinters = [];
+        let registeredPrinters = [];
+        let printJobListener = null;
 
-    <div id="statusView" class="status">
-      <div>✅ Successfully Logged In!</div>
-      <div class="printer-count" id="printerCount">0 printers detected</div>
-      <div class="printer-list" id="printerList"></div>
-      <div style="margin-top: 15px; color: #999; font-size: 12px;">
-        The client will run in the background and monitor your printers.
-      </div>
-      <button class="btn-secondary" id="minimizeBtn2" style="width: 100%; margin-top: 15px;">Minimize to Tray</button>
-    </div>
-  </div>
+        // UI Elements
+        const loginForm = document.getElementById('loginForm');
+        const dashboard = document.getElementById('dashboard');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const printersList = document.getElementById('printersList');
+        const detectedPrinters = document.getElementById('detectedPrinters');
+        const loginText = document.getElementById('loginText');
+        const loginLoader = document.getElementById('loginLoader');
+        const errorMessage = document.getElementById('errorMessage');
+        const userEmailSpan = document.getElementById('userEmail');
+        const printersList = document.getElementById('printersList');
 
-  <script>
-    // Use the electronAPI exposed by preload.js
-    const api = window.electronAPI;
-
-    // Get elements
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const loginBtn = document.getElementById('loginBtn');
-    const minimizeBtn = document.getElementById('minimizeBtn');
-    const minimizeBtn2 = document.getElementById('minimizeBtn2');
-    const messageDiv = document.getElementById('message');
-    const loginForm = document.getElementById('loginForm');
-    const statusView = document.getElementById('statusView');
-    const printerCount = document.getElementById('printerCount');
-    const printerList = document.getElementById('printerList');
-
-    // Check if user is already logged in
-    window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const user = await api.getUser();
-        if (user) {
-          showStatus(user);
+        // Show error message
+        function showError(message) {
+            console.warn('⚠️ Error:', message);
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+            setTimeout(() => {
+                errorMessage.classList.add('hidden');
+            }, 5000);
         }
-      } catch (error) {
-        console.error('Error getting user:', error);
-      }
-    });
 
-    // Login handler
-    loginBtn.addEventListener('click', async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
+        // Auth state listener
+        onAuthStateChanged(auth, async (user) => {
+            console.log('🔐 Auth state changed:', user?.email || 'Not signed in');
+            
+            if (user) {
+                currentUser = user;
+                showDashboard();
+                await initializeConnector();
+                
+                // Notify main process of auth status
+                if (window.electronAPI) {
+                    window.electronAPI.sendAuthStatus(true, {
+                        uid: user.uid,
+                        email: user.email
+                    });
+                }
+            } else {
+                currentUser = null;
+                showLoginForm();
+                
+                // Notify main process of auth status
+                if (window.electronAPI) {
+                    window.electronAPI.sendAuthStatus(false, null);
+                }
+            }
+        });
 
-      if (!email || !password) {
-        showMessage('Please enter your email and password', 'error');
-        return;
-      }
+        // Login handler - exposed to global scope for onclick
+        async function handleLoginImpl() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
 
-      loginBtn.disabled = true;
-      loginBtn.textContent = 'Signing in...';
+            console.log('🔑 Login clicked - Email:', email);
 
-      try {
-        const result = await api.login(email, password);
-        if (result.success) {
-          showMessage('Login successful!', 'success');
-          showStatus(result.user);
-        } else {
-          showMessage(result.error || 'Login failed', 'error');
-          loginBtn.disabled = false;
-          loginBtn.textContent = 'Sign In';
+            if (!email || !password) {
+                showError('Please enter both email and password');
+                return;
+            }
+
+            // Show loading state
+            loginText.classList.add('hidden');
+            loginLoader.classList.remove('hidden');
+            loginBtn.disabled = true;
+
+            try {
+                console.log('🔑 Attempting to sign in with:', email);
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                console.log('✅ Sign in successful:', userCredential.user.email);
+                
+                // Clear form
+                emailInput.value = '';
+                passwordInput.value = '';
+                
+            } catch (error) {
+                console.error('❌ Sign in error:', error);
+                let errorMsg = 'Sign in failed';
+                
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMsg = 'No account found with this email';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMsg = 'Incorrect password';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMsg = 'Invalid email address';
+                        break;
+                    case 'auth/too-many-requests':
+                        errorMsg = 'Too many failed attempts. Please try again later';
+                        break;
+                    default:
+                        errorMsg = error.message;
+                }
+                
+                showError(errorMsg);
+            } finally {
+                // Reset loading state
+                loginText.classList.remove('hidden');
+                loginLoader.classList.add('hidden');
+                loginBtn.disabled = false;
+            }
         }
-      } catch (error) {
-        console.error('Login error:', error);
-        showMessage(error.message || 'Login failed', 'error');
-        loginBtn.disabled = false;
-        loginBtn.textContent = 'Sign In';
-      }
-    });
 
-    // Minimize handlers
-    minimizeBtn.addEventListener('click', () => {
-      api.minimize?.();
-    });
-
-    minimizeBtn2.addEventListener('click', () => {
-      api.minimize?.();
-    });
-
-    // Show message
-    function showMessage(text, type) {
-      messageDiv.textContent = text;
-      messageDiv.className = `message ${type}`;
-      if (type === 'error') {
-        setTimeout(() => {
-          messageDiv.className = 'message';
-        }, 5000);
-      }
-    }
-
-    // Show status after login
-    async function showStatus(user) {
-      loginForm.style.display = 'none';
-      statusView.classList.add('show');
-
-      try {
-        // Get printer status
-        const status = await api.getPrinterStatus();
-        printerCount.textContent = `${status.online} online, ${status.offline} offline (${status.total} total)`;
-
-        // Get printer list
-        const printers = await api.listPrinters();
-        printerList.innerHTML = printers
-          .map(p => `<div class="printer-item"><span class="status-${p.status}">●</span> ${p.name} (${p.status})</div>`)
-          .join('');
-      } catch (error) {
-        console.error('Error loading printer status:', error);
-        printerCount.textContent = 'Error loading printers';
-      }
-    }
-
-    // Auto-check printer status every 30 seconds
-    setInterval(async () => {
-      if (statusView.classList.contains('show')) {
-        try {
-          const status = await api.getPrinterStatus();
-          const printers = await api.listPrinters();
-          printerCount.textContent = `${status.online} online, ${status.offline} offline (${status.total} total)`;
-          printerList.innerHTML = printers
-            .map(p => `<div class="printer-item"><span class="status-${p.status}">●</span> ${p.name} (${p.status})</div>`)
-            .join('');
-        } catch (error) {
-          console.error('Error updating printer status:', error);
+        // Logout handler
+        async function handleLogoutImpl() {
+            try {
+                console.log('🔓 Signing out...');
+                await cleanupConnector();
+                await signOut(auth);
+                console.log('✅ Sign out successful');
+            } catch (error) {
+                console.error('❌ Sign out error:', error);
+                showError('Sign out failed: ' + error.message);
+            }
         }
-      }
-    }, 30000);
 
-    // Allow Enter key to login
-    [emailInput, passwordInput].forEach(input => {
-      input.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-          loginBtn.click();
+        // Expose to global scope for onclick handler
+        window.handleLogout = handleLogoutImpl;
+
+        // Open web app
+        window.openWebApp = function() {
+            if (window.electronAPI) {
+                window.electronAPI.openExternal?.('https://aicloudprinting.web.app');
+            } else {
+                window.open('https://aicloudprinting.web.app', '_blank');
+            }
+        };
+
+        // Show login form
+        function showLoginForm() {
+            console.log('📝 Showing login form');
+            loginForm.classList.remove('hidden');
+            dashboard.classList.add('hidden');
         }
-      });
-    });
-  </script>
+
+        // Show dashboard
+        function showDashboard() {
+            console.log('📊 Showing dashboard');
+            loginForm.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            
+            if (currentUser) {
+                userEmailSpan.textContent = currentUser.email;
+            }
+        }
+
+        // Initialize connector (get printers and start listening)
+        async function initializeConnector() {
+            try {
+                console.log('🚀 Initializing connector...');
+                
+                // Get system printers
+                await updateSystemPrinters();
+                
+                // Register printers in Firebase
+                await registerPrintersInFirebase();
+                
+                // Start listening for print jobs
+                startPrintJobListener();
+                
+                console.log('✅ Connector initialized successfully');
+                
+            } catch (error) {
+                console.error('❌ Failed to initialize connector:', error);
+                showError('Failed to initialize connector: ' + error.message);
+            }
+        }
+
+        // Get system printers
+        async function updateSystemPrinters() {
+            try {
+                console.log('🖨️ Getting system printers...');
+                console.log('ElectronAPI available:', !!window.electronAPI);
+                console.log('getSystemPrinters function available:', !!window.electronAPI?.getSystemPrinters);
+                
+                if (window.electronAPI && window.electronAPI.getSystemPrinters) {
+                    console.log('📡 Calling electronAPI.getSystemPrinters()...');
+                    systemPrinters = await window.electronAPI.getSystemPrinters();
+                    console.log('✅ System printers response:', systemPrinters);
+                    
+                    // If no real printers found, don't fall back to test printer
+                    if (!systemPrinters || systemPrinters.length === 0) {
+                        console.log('⚠️ No system printers found');
+                        systemPrinters = [];
+                    }
+                } else {
+                    console.log('⚠️ ElectronAPI not available, using fallback');
+                    // Fallback for testing in browser
+                    systemPrinters = [
+                        { id: 'test-printer', name: 'Test Printer', status: 'online', type: 'test' }
+                    ];
+                }
+                
+                console.log('🖨️ Final printer list:', systemPrinters);
+                updateDetectedPrintersDisplay();
+                
+            } catch (error) {
+                console.error('❌ Failed to get system printers:', error);
+                systemPrinters = [];
+                updateDetectedPrintersDisplay();
+            }
+        }
+
+        // Update printers display
+        function updatePrintersDisplay() {
+            updateDetectedPrintersDisplay();
+            updateRegisteredPrintersDisplay();
+        }
+
+        // Update detected printers display
+        function updateDetectedPrintersDisplay() {
+            if (systemPrinters.length === 0) {
+                detectedPrinters.innerHTML = '<div style="text-align: center; color: #6c757d; padding: 20px;">No printers detected</div>';
+                return;
+            }
+
+            detectedPrinters.innerHTML = systemPrinters.map(printer => `
+                <div class="printer-item">
+                    <div class="printer-info">
+                        <div class="printer-name">${printer.name}</div>
+                        <div class="printer-status ${printer.status === 'online' ? 'status-online' : 'status-offline'}">
+                            ${printer.status} • ${printer.type || 'System printer'}
+                        </div>
+                    </div>
+                    <div class="printer-actions">
+                        <button class="btn-register" onclick="registerPrinter('${printer.id}')">
+                            📋 Register
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update registered printers display
+        function updateRegisteredPrintersDisplay() {
+            if (registeredPrinters.length === 0) {
+                printersList.innerHTML = '<div style="text-align: center; color: #6c757d; padding: 20px;">No printers registered</div>';
+                return;
+            }
+
+            printersList.innerHTML = registeredPrinters.map(printer => `
+                <div class="printer-item">
+                    <div class="printer-info">
+                        <div class="printer-name">${printer.name}</div>
+                        <div class="printer-status status-online">
+                            Registered • Synced to cloud
+                        </div>
+                    </div>
+                    <div class="printer-actions">
+                        <button class="btn-unregister" onclick="unregisterPrinter('${printer.id}')">
+                            🗑️ Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Register a printer to Firebase
+        async function registerPrinter(printerId) {
+            try {
+                const printer = systemPrinters.find(p => p.id === printerId);
+                if (!printer || !currentUser) return;
+
+                console.log('📋 Registering printer:', printer.name);
+
+                await setDoc(doc(db, 'printers', `${currentUser.uid}_${printer.id}`), {
+                    id: printer.id,
+                    name: printer.name,
+                    description: `${printer.name} via Desktop Client`,
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email,
+                    status: printer.status,
+                    capabilities: {
+                        color: true,
+                        paperSizes: ['A4', 'Letter', 'Legal'],
+                        duplex: false
+                    },
+                    lastSeen: serverTimestamp(),
+                    platform: 'Desktop Client',
+                    type: 'system'
+                });
+
+                // Add to registered list
+                registeredPrinters.push(printer);
+                updateRegisteredPrintersDisplay();
+
+                console.log('✅ Printer registered successfully');
+            } catch (error) {
+                console.error('❌ Failed to register printer:', error);
+            }
+        }
+
+        // Unregister a printer from Firebase
+        async function unregisterPrinter(printerId) {
+            try {
+                if (!currentUser) return;
+
+                console.log('🗑️ Unregistering printer:', printerId);
+
+                await deleteDoc(doc(db, 'printers', `${currentUser.uid}_${printerId}`));
+
+                // Remove from registered list
+                registeredPrinters = registeredPrinters.filter(p => p.id !== printerId);
+                updateRegisteredPrintersDisplay();
+
+                console.log('✅ Printer unregistered successfully');
+            } catch (error) {
+                console.error('❌ Failed to unregister printer:', error);
+            }
+        }
+
+        // Refresh system printers
+        async function refreshSystemPrinters() {
+            console.log('🔄 Refreshing system printers...');
+            detectedPrinters.innerHTML = '<div style="text-align: center; color: #6c757d; padding: 20px;">Scanning for printers...</div>';
+            await updateSystemPrinters();
+        }
+
+        // Register printers in Firebase
+        async function registerPrintersInFirebase() {
+            if (!currentUser || systemPrinters.length === 0) return;
+
+            try {
+                console.log('📝 Registering printers in Firebase...');
+                
+                for (const printer of systemPrinters) {
+                    const printerRef = doc(db, 'printers', `${currentUser.uid}_${printer.id}`);
+                    await setDoc(printerRef, {
+                        id: printer.id,
+                        name: printer.name,
+                        status: printer.status,
+                        port: printer.port || 'unknown',
+                        type: printer.type || 'system',
+                        userId: currentUser.uid,
+                        userEmail: currentUser.email,
+                        connectorVersion: '2.0',
+                        lastSeen: serverTimestamp(),
+                        createdAt: serverTimestamp()
+                    });
+                }
+                
+                console.log('✅ Printers registered successfully');
+                
+            } catch (error) {
+                console.error('❌ Failed to register printers:', error);
+            }
+        }
+
+        // Start listening for print jobs
+        function startPrintJobListener() {
+            if (!currentUser) return;
+
+            console.log('👂 Starting print job listener...');
+            
+            const q = query(
+                collection(db, 'printJobs'),
+                where('userId', '==', currentUser.uid),
+                where('status', '==', 'pending')
+            );
+
+            printJobListener = onSnapshot(q, (snapshot) => {
+                snapshot.docChanges().forEach(async (change) => {
+                    if (change.type === 'added') {
+                        const job = { id: change.doc.id, ...change.doc.data() };
+                        console.log('📄 New print job received:', job);
+                        await processPrintJob(job);
+                    }
+                });
+            });
+        }
+
+        // Process print job
+        async function processPrintJob(job) {
+            try {
+                console.log('🖨️ Processing print job:', job.fileName);
+                
+                // Update job status to processing
+                await updateDoc(doc(db, 'printJobs', job.id), {
+                    status: 'processing',
+                    processingStarted: serverTimestamp()
+                });
+
+                // Find the target printer
+                const targetPrinter = systemPrinters.find(p => p.id === job.printerId);
+                if (!targetPrinter) {
+                    throw new Error('Printer not found: ' + job.printerId);
+                }
+
+                // Print the file (this would need actual implementation)
+                if (window.electronAPI && window.electronAPI.printFile) {
+                    const result = await window.electronAPI.printFile(job.filePath, targetPrinter.name);
+                    
+                    if (result.success) {
+                        await updateDoc(doc(db, 'printJobs', job.id), {
+                            status: 'completed',
+                            completedAt: serverTimestamp()
+                        });
+                        console.log('✅ Print job completed successfully');
+                    } else {
+                        throw new Error(result.error || 'Print failed');
+                    }
+                } else {
+                    // Simulate printing for testing
+                    setTimeout(async () => {
+                        await updateDoc(doc(db, 'printJobs', job.id), {
+                            status: 'completed',
+                            completedAt: serverTimestamp()
+                        });
+                    }, 2000);
+                }
+
+            } catch (error) {
+                console.error('❌ Print job failed:', error);
+                
+                await updateDoc(doc(db, 'printJobs', job.id), {
+                    status: 'failed',
+                    error: error.message,
+                    failedAt: serverTimestamp()
+                });
+            }
+        }
+
+        // Cleanup connector
+        async function cleanupConnector() {
+            try {
+                console.log('🧹 Cleaning up connector...');
+                
+                // Stop print job listener
+                if (printJobListener) {
+                    printJobListener();
+                    printJobListener = null;
+                }
+
+                // Remove printers from Firebase
+                if (currentUser && systemPrinters.length > 0) {
+                    for (const printer of systemPrinters) {
+                        const printerRef = doc(db, 'printers', `${currentUser.uid}_${printer.id}`);
+                        await deleteDoc(printerRef);
+                    }
+                }
+                
+                systemPrinters = [];
+                
+                console.log('✅ Cleanup completed');
+                
+            } catch (error) {
+                console.error('❌ Cleanup failed:', error);
+            }
+        }
+
+        // Enter key handling
+        document.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter' && !loginForm.classList.contains('hidden')) {
+                handleLogin();
+            }
+        });
+
+        // Expose functions to global scope for onclick handlers
+        window.handleLoginImpl = handleLoginImpl;
+        window.handleLogoutImpl = handleLogout;
+        window.openWebAppImpl = openWebApp;
+        window.registerPrinterImpl = registerPrinter;
+        window.unregisterPrinterImpl = unregisterPrinter;
+        window.refreshSystemPrintersImpl = refreshSystemPrinters;
+
+        console.log('🎯 WebCloudPrint Connector v2.0 loaded');
+    </script>
+
+    <script>
+        // Global functions for onclick handlers
+        function handleLogin() {
+            window.handleLoginImpl?.();
+        }
+
+        function registerPrinter(printerId) {
+            window.registerPrinterImpl?.(printerId);
+        }
+
+        function unregisterPrinter(printerId) {
+            window.unregisterPrinterImpl?.(printerId);
+        }
+
+        function refreshSystemPrinters() {
+            window.refreshSystemPrintersImpl?.();
+        }
+
+        function handleLogout() {
+            window.handleLogoutImpl?.();
+        }
+
+        function openWebApp() {
+            window.openWebAppImpl?.();
+        }
+    </script>
+
+    <script>
+        // Global sign-in function - outside module scope
+        window.handleDirectLogin = async function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+            
+            // Show loading state
+            const loginBtn = document.getElementById('loginBtn');
+            const loginText = document.getElementById('loginText');
+            const loginLoader = document.getElementById('loginLoader');
+            
+            loginText.classList.add('hidden');
+            loginLoader.classList.remove('hidden');
+            loginBtn.disabled = true;
+            
+            try {
+                console.log('🔐 Direct Firebase sign in...');
+                
+                // Add timeout to prevent hanging
+                const signInPromise = (async () => {
+                    // Import Firebase modules dynamically
+                    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js');
+                    const { getAuth, signInWithEmailAndPassword } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js');
+                    
+                    // Use exact same config as web app
+                    const config = {
+                        apiKey: "AIzaSyDSJYeCedmHVdHbwE61OoBEV88vyvQcSmM",
+                        authDomain: "aicloudprinting.firebaseapp.com",
+                        databaseURL: "https://aicloudprinting-default-rtdb.firebaseio.com/",
+                        projectId: "aicloudprinting",
+                        storageBucket: "aicloudprinting.firebasestorage.app",
+                        messagingSenderId: "417152466225",
+                        appId: "1:417152466225:web:6e92f95eb62128d9fa8410"
+                    };
+                    
+                    const app = initializeApp(config);
+                    const auth = getAuth(app);
+                    
+                    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                    
+                    // Store auth and app for later use
+                    window.firebaseAuth = auth;
+                    window.firebaseApp = app;
+                    
+                    return userCredential;
+                })();
+                
+                // Add 15 second timeout
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Sign in timeout - please check your internet connection')), 15000)
+                );
+                
+                const userCredential = await Promise.race([signInPromise, timeoutPromise]);
+                console.log('✅ Sign in successful:', userCredential.user.email);
+                
+                // Show dashboard
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('userEmail').textContent = userCredential.user.email;
+                
+                // Store user for printer detection
+                window.currentUser = userCredential.user;
+                
+                // Detect and register printers
+                await detectAndRegisterPrinters();
+                
+                alert('Sign in successful! Detecting printers...');
+                
+            } catch (error) {
+                console.error('❌ Sign in failed:', error);
+                alert('Sign in failed: ' + error.message);
+                
+                // Reset button state
+                loginText.classList.remove('hidden');
+                loginLoader.classList.add('hidden');
+                loginBtn.disabled = false;
+            }
+        }
+        
+        // Detect and register system printers
+        window.detectAndRegisterPrinters = async function() {
+            try {
+                console.log('🖨️ Detecting system printers...');
+                
+                // Get system printers via Electron API
+                let printers = [];
+                if (window.electronAPI && window.electronAPI.getSystemPrinters) {
+                    printers = await window.electronAPI.getSystemPrinters();
+                    console.log('📋 System printers found:', printers);
+                } else {
+                    console.log('⚠️ ElectronAPI not available');
+                    return;
+                }
+                
+                if (printers.length === 0) {
+                    console.log('⚠️ No system printers detected');
+                    document.getElementById('detectedPrinters').innerHTML = 
+                        '<div style="color: #666; padding: 20px; text-align: center;">No system printers detected</div>';
+                    return;
+                }
+                
+                // Import Database
+                const { getDatabase, ref, set } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+                const db = getDatabase(window.firebaseApp);
+                
+                // Register each printer to Firebase
+                for (const printer of printers) {
+                    try {
+                        console.log(`📝 Registering printer: ${printer.name}`);
+                        
+                        const printerRef = ref(db, `users/${window.currentUser.uid}/printers/${window.currentUser.uid}_${printer.id}`);
+                        await set(printerRef, {
+                            id: printer.id,
+                            name: printer.name,
+                            description: `${printer.name} via Desktop Client`,
+                            userId: window.currentUser.uid,
+                            userEmail: window.currentUser.email,
+                            status: printer.status || 'online',
+                            capabilities: {
+                                color: true,
+                                paperSizes: ['A4', 'Letter', 'Legal'],
+                                duplex: false
+                            },
+                            lastSeen: new Date().toISOString(),
+                            createdAt: new Date().toISOString(),
+                            platform: 'Desktop Client v2.0',
+                            type: 'system',
+                            port: printer.port || 'system'
+                        });
+                        
+                        console.log(`✅ Registered: ${printer.name}`);
+                    } catch (error) {
+                        console.error(`❌ Failed to register ${printer.name}:`, error);
+                    }
+                }
+                
+                // Update UI
+                updatePrintersDisplay(printers);
+                console.log(`🎉 Successfully registered ${printers.length} printer(s)`);
+                
+            } catch (error) {
+                console.error('❌ Printer detection failed:', error);
+            }
+        }
+        
+        // Update printers display
+        function updatePrintersDisplay(printers) {
+            const detectedDiv = document.getElementById('detectedPrinters');
+            const registeredDiv = document.getElementById('printersList');
+            
+            if (printers.length === 0) {
+                detectedDiv.innerHTML = '<div style="color: #666; text-align: center; padding: 20px;">No printers detected</div>';
+                registeredDiv.innerHTML = '<div style="color: #666; text-align: center; padding: 20px;">No printers registered</div>';
+                return;
+            }
+            
+            // Show detected printers
+            detectedDiv.innerHTML = printers.map(printer => `
+                <div style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin: 5px 0; background: white;">
+                    <strong>${printer.name}</strong><br>
+                    <small style="color: #666;">Status: ${printer.status || 'online'} • Type: ${printer.type || 'system'}</small>
+                </div>
+            `).join('');
+            
+            // Show registered printers
+            registeredDiv.innerHTML = printers.map(printer => `
+                <div style="padding: 10px; border: 1px solid #4CAF50; border-radius: 5px; margin: 5px 0; background: #f8fff8;">
+                    <strong>${printer.name}</strong><br>
+                    <small style="color: #4CAF50;">✅ Registered and synced to cloud</small>
+                </div>
+            `).join('');
+        }
+        
+        // Manual printer registration function
+        window.manualRegisterPrinters = async function() {
+            try {
+                if (!window.currentUser) {
+                    alert('Please sign in first!');
+                    return;
+                }
+                
+                console.log('🔧 Manual printer registration started...');
+                
+                // Get system printers
+                let printers = [];
+                if (window.electronAPI && window.electronAPI.getSystemPrinters) {
+                    printers = await window.electronAPI.getSystemPrinters();
+                    console.log('🖨️ Found printers:', printers);
+                } else {
+                    alert('Error: Cannot access system printers. Make sure the desktop client is running properly.');
+                    return;
+                }
+                
+                if (printers.length === 0) {
+                    alert('No system printers detected. Check your printer connections.');
+                    return;
+                }
+                
+                // Import Database
+                const { getDatabase, ref, set } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+                const db = getDatabase(window.firebaseApp);
+                
+                let successCount = 0;
+                
+                // Register each printer
+                for (const printer of printers) {
+                    try {
+                        const printerId = `${window.currentUser.uid}_${printer.id}`;
+                        console.log(`📝 Registering: ${printer.name} with ID: ${printerId}`);
+                        
+                        const printerRef = ref(db, `users/${window.currentUser.uid}/printers/${printerId}`);
+                        await set(printerRef, {
+                            id: printer.id,
+                            name: printer.name,
+                            description: `${printer.name} via Desktop Client v2.0`,
+                            userId: window.currentUser.uid,
+                            userEmail: window.currentUser.email,
+                            status: printer.status || 'online',
+                            capabilities: {
+                                color: true,
+                                paperSizes: ['A4', 'Letter', 'Legal'],
+                                duplex: false
+                            },
+                            lastSeen: new Date().toISOString(),
+                            platform: 'Desktop Client v2.0',
+                            type: 'system',
+                            port: printer.port || 'system',
+                            createdAt: new Date().toISOString()
+                        });
+                        
+                        successCount++;
+                        console.log(`✅ Successfully registered: ${printer.name}`);
+                        
+                    } catch (error) {
+                        console.error(`❌ Failed to register ${printer.name}:`, error);
+                    }
+                }
+                
+                alert(`Success! Registered ${successCount} of ${printers.length} printers to Firebase. Check the Firebase console!`);
+                
+            } catch (error) {
+                console.error('❌ Manual registration failed:', error);
+                alert('Failed to register printers: ' + error.message);
+            }
+        }
+    </script>
 </body>
 </html>
